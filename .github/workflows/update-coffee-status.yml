@@ -113,6 +113,13 @@ jobs:
           console.log('✅ Updated index.html');
           NODE
 
+      - name: Sync Cafe Herrild Google Calendar and coffee.ics
+        env:
+          CAFE_HERRILD_CALENDAR_SA_JSON: ${{ secrets.CAFE_HERRILD_CALENDAR_SA_JSON }}
+          BRANCH_DATE: ${{ steps.update.outputs.branch_date }}
+          COFFEE_STATUS: ${{ inputs.coffee_status }}
+        run: node coffee-calendar.js sync-status
+
       - name: Create Pull Request
         id: create-pr
         uses: peter-evans/create-pull-request@v6
