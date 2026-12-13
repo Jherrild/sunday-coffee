@@ -1,0 +1,46 @@
+name: Sync Calendar Feed
+
+on:
+  schedule:
+    # Refresh coffee.ics every 30 minutes so manual events added on Google Calendar
+    # (e.g., holiday gatherings) appear in Apple Calendar automatically.
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-calendar-ics
+  cancel-in-progress: false
+
+jobs:
+  sync-ics:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Export Cafe Herrild calendar to coffee.ics
+        env:
+          CAFE_HERRILD_CALENDAR_SA_JSON: ${{ secrets.CAFE_HERRILD_CALENDAR_SA_JSON }}
+        run: node coffee-calendar.js export-ics
+
+      - name: Commit updated coffee.ics if changed
+        run: |
+          if git diff --quiet -- coffee.ics && [ -z "$(git ls-files --others --exclude-standard coffee.ics)" ]; then
+            echo "No calendar changes detected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add coffee.ics
+          git commit -m "chore: sync Cafe Herrild calendar feed"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
