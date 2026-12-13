@@ -2,16 +2,16 @@
 name: Deploy static content to Pages
 
 on:
-  # Runs on pushes targeting the default branch
+  # Runs on pushes targeting main (production /) or staging (preview /staging/)
   push:
-    branches: ["main"]
+    branches: ["main", "staging"]
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-  # Runs after the Update Coffee Status workflow completes successfully
+  # Runs after status or calendar sync workflows complete on main
   workflow_run:
-    workflows: ["Update Coffee Status"]
+    workflows: ["Update Coffee Status", "Sync Calendar Feed"]
     types:
       - completed
     branches: ["main"]
@@ -29,7 +29,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
+  # Single deploy job publishing main at / and staging (when present) at /staging/
   deploy:
     # Only deploy if triggered by push/workflow_dispatch, or if workflow_run succeeded
     if: (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || github.event_name != 'workflow_run'
@@ -38,15 +38,49 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout main (production)
         uses: actions/checkout@v4
+        with:
+          ref: main
+          path: _main
+
+      - name: Check whether staging branch exists
+        id: check-staging
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}.git" staging >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout staging (preview)
+        if: steps.check-staging.outputs.exists == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: staging
+          path: _staging
+
+      - name: Assemble Pages artifact
+        run: |
+          mkdir -p _site
+          cp _main/index.html _site/index.html
+          [ -f _main/CNAME ] && cp _main/CNAME _site/CNAME
+          [ -f _main/coffee.ics ] && cp _main/coffee.ics _site/coffee.ics
+          [ -d _main/resources ] && cp -r _main/resources _site/resources
+
+          if [ -d _staging ]; then
+            mkdir -p _site/staging
+            cp _staging/index.html _site/staging/index.html
+            [ -f _staging/coffee.ics ] && cp _staging/coffee.ics _site/staging/coffee.ics
+            [ -d _staging/resources ] && cp -r _staging/resources _site/staging/resources
+          fi
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          path: '_site'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
