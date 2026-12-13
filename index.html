@@ -304,33 +304,100 @@
       position: relative;
       z-index: 1;
       margin: 20px 0 14px;
-      padding-top: 18px;
-      border-top: var(--note-border);
-      text-align: center;
     }
 
-    .calendar-heading {
-      font-size: 0.72rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+    .calendar-drawer {
+      text-align: left;
+      background: var(--note-bg);
+      border: var(--note-border);
+      border-radius: 14px;
+      padding: 13px 16px;
+    }
+
+    .calendar-drawer summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
       font-weight: 500;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+      color: var(--on-accent);
+    }
+
+    body.status-off .calendar-drawer summary {
+      color: var(--off-accent);
+    }
+
+    .calendar-drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .calendar-drawer summary::after {
+      content: "+";
+      font-size: 1.1rem;
+      line-height: 1;
+      font-weight: 500;
+    }
+
+    .calendar-drawer[open] summary::after {
+      content: "−";
+    }
+
+    .calendar-drawer summary:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    .calendar-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: var(--note-border);
     }
 
     .calendar-intro {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 300;
       color: var(--text-muted);
-      line-height: 1.5;
-      margin-bottom: 12px;
+      line-height: 1.55;
+      margin-bottom: 11px;
+    }
+
+    .calendar-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .calendar-steps p {
+      font-size: 0.83rem;
+      font-weight: 300;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    .calendar-steps strong {
+      font-weight: 500;
+    }
+
+    .calendar-steps a {
+      color: var(--on-accent);
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    body.status-off .calendar-steps a {
+      color: var(--off-accent);
     }
 
     .calendar-actions {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-bottom: 12px;
     }
 
     .calendar-link {
@@ -341,7 +408,7 @@
       padding: 10px 12px;
       border-radius: 12px;
       border: var(--note-border);
-      background: var(--note-bg);
+      background: var(--card-bg);
       color: var(--on-accent);
       font-size: 0.85rem;
       font-weight: 500;
@@ -364,83 +431,6 @@
       width: 16px;
       height: 16px;
       flex: 0 0 auto;
-    }
-
-    .notify-guide {
-      text-align: left;
-      background: var(--note-bg);
-      border: var(--note-border);
-      border-radius: 14px;
-      padding: 12px 15px;
-    }
-
-    .notify-guide summary {
-      cursor: pointer;
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.84rem;
-      font-weight: 500;
-      color: var(--text-main);
-    }
-
-    .notify-guide summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .notify-guide summary::after {
-      content: "+";
-      font-size: 1.05rem;
-      line-height: 1;
-      color: var(--on-accent);
-      font-weight: 500;
-    }
-
-    body.status-off .notify-guide summary::after {
-      color: var(--off-accent);
-    }
-
-    .notify-guide[open] summary::after {
-      content: "−";
-    }
-
-    .notify-guide summary:focus-visible {
-      outline: 2px solid var(--on-accent);
-      outline-offset: 3px;
-      border-radius: 6px;
-    }
-
-    .notify-steps {
-      margin-top: 11px;
-      padding-top: 11px;
-      border-top: var(--note-border);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .notify-steps p {
-      font-size: 0.83rem;
-      font-weight: 300;
-      line-height: 1.6;
-      color: var(--text-main);
-    }
-
-    .notify-steps strong {
-      font-weight: 500;
-    }
-
-    .notify-steps a {
-      color: var(--on-accent);
-      font-weight: 500;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-
-    body.status-off .notify-steps a {
-      color: var(--off-accent);
     }
 
     .footer {
@@ -534,57 +524,58 @@
       </section>
       <!-- COFFEE_NOTES_END -->
 
-      <section class="calendar-panel" aria-labelledby="calendar-title">
-        <h2 class="calendar-heading" id="calendar-title">Cafe Herrild Calendar</h2>
-        <p class="calendar-intro">
-          Subscribe for coffee days and special events.
-        </p>
-
-        <div class="calendar-actions">
-          <a
-            class="calendar-link"
-            href="https://calendar.google.com/calendar/u/0/r?cid=a032fd2c6a21c1e851596b7abb75639fa7c009f206c6fb98014ce5fa081c5bb8@group.calendar.google.com"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-            <span>Google Calendar</span>
-          </a>
-
-          <a
-            class="calendar-link"
-            href="webcal://coffee.herrild.net/coffee.ics"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-            <span>Apple Calendar</span>
-          </a>
-        </div>
-
-        <details class="notify-guide">
-          <summary>Notifications — how to get 1-hour alerts</summary>
-          <div class="notify-steps">
-            <p>
-              <strong>Apple Calendar (iPhone / Mac):</strong> Tap <strong>Apple Calendar</strong> above, open <strong>Subscription Details</strong> on the subscribe popup, turn <strong>Remove Alerts</strong> off, then tap <strong>Add</strong>. Your device will alert you 1 hour before each event.
+      <section class="calendar-panel" aria-label="Subscribe to Cafe Herrild events">
+        <details class="calendar-drawer">
+          <summary>📅 Subscribe to events</summary>
+          <div class="calendar-body">
+            <p class="calendar-intro">
+              Add the <strong>Cafe Herrild</strong> calendar for coffee days and special events. Follow your calendar’s steps below so you get a 1-hour reminder alert.
             </p>
-            <p>
-              <strong>Google Calendar:</strong> After adding the calendar, open
+
+            <div class="calendar-steps">
+              <p>
+                <strong>Apple Calendar (iPhone / Mac):</strong> Tap <strong>Apple Calendar</strong> below, open <strong>Subscription Details</strong> on the popup, turn <strong>Remove Alerts</strong> off, then tap <strong>Add</strong>.
+              </p>
+              <p>
+                <strong>Google Calendar:</strong> Tap <strong>Google Calendar</strong> below to add <strong>Cafe Herrild</strong>, then open
+                <a
+                  href="https://calendar.google.com/calendar/r/settings/calendar/YTAzMmZkMmM2YTIxYzFlODUxNTk2YjdhYmI3NTYzOWZhN2MwMDlmMjA2YzZmYjk4MDE0Y2U1ZmEwODFjNWJiOEBncm91cC5jYWxlbmRhci5nb29nbGUuY29t"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >Cafe Herrild settings (web)</a>
+                (or in the app: <strong>Menu ☰ → Settings → Cafe Herrild → Default notifications</strong>) and add a <strong>1 hour before</strong> alert.
+              </p>
+            </div>
+
+            <div class="calendar-actions">
               <a
-                href="https://calendar.google.com/calendar/r/settings/calendar/YTAzMmZkMmM2YTIxYzFlODUxNTk2YjdhYmI3NTYzOWZhN2MwMDlmMjA2YzZmYjk4MDE0Y2U1ZmEwODFjNWJiOEBncm91cC5jYWxlbmRhci5nb29nbGUuY29t"
+                class="calendar-link"
+                href="https://calendar.google.com/calendar/u/0/r?cid=a032fd2c6a21c1e851596b7abb75639fa7c009f206c6fb98014ce5fa081c5bb8@group.calendar.google.com"
                 target="_blank"
                 rel="noopener noreferrer"
-              >Cafe Herrild settings (web)</a>
-              — or in the app go to <strong>Menu ☰ → Settings → Cafe Herrild → Default notifications</strong> — and add a notification (such as <strong>1 hour before</strong>).
-            </p>
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>Google Calendar</span>
+              </a>
+
+              <a
+                class="calendar-link"
+                href="webcal://coffee.herrild.net/coffee.ics"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>Apple Calendar</span>
+              </a>
+            </div>
           </div>
         </details>
       </section>
